@@ -12,28 +12,27 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
-
-      - name: Download release assets
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          mkdir -p ./to-scan
-          RELEASE_TAG="${{ github.event.release.tag_name }}"
-          echo "Downloading assets from release: $RELEASE_TAG"
-
-          gh release download "$RELEASE_TAG" --dir ./to-scan -p "install-qz-tray-win.exe" || echo "Windows exe not found"
-          gh release download "$RELEASE_TAG" --dir ./to-scan -p "install-qz-tray-macos" || echo "macOS exe not found"
-          gh release download "$RELEASE_TAG" --dir ./to-scan -p "install-qz-tray-linux" || echo "Linux exe not found"
-
-          ls -lh ./to-scan/ || echo "No files downloaded"
-
+      # On a release event the action downloads the assets itself and matches these names (as patterns) against them.
       - name: Scan with VirusTotal
+        id: vt
         uses: crazy-max/ghaction-virustotal@d34968c958ae283fe976efed637081b9f9dcf74f # v4.2.0
         with:
           vt_api_key: ${{ secrets.VIRUSTOTAL_API_KEY }}
           files: |
-            ./to-scan/install-qz-tray-win.exe
-            ./to-scan/install-qz-tray-macos
-            ./to-scan/install-qz-tray-linux
+            install-qz-tray-win.exe
+            install-qz-tray-macos
+            install-qz-tray-linux
+
+      # The action only warns when it finds no files, so a missing installer has to fail the run here.
+      - name: Check that all three installers were sent
+        env:
+          ANALYSIS: ${{ steps.vt.outputs.analysis }}
+        run: |
+          missing=0
+          for f in install-qz-tray-win.exe install-qz-tray-macos install-qz-tray-linux; do
+            case ",$ANALYSIS" in
+              *",$f=http"*) echo "Sent: $f" ;;
+              *) echo "::error::$f was not sent to VirusTotal"; missing=1 ;;
+            esac
+          done
+          exit $missing

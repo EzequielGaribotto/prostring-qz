@@ -26,7 +26,7 @@ Once configured, the workflow will automatically:
 - ✅ Trigger when you publish a new release
 - ✅ Download all installer executables
 - ✅ Upload each file to VirusTotal
-- ✅ Add a comment to the release with scan results
+- ✅ Fail if any of the three installers was not sent
 
 ## 📊 How It Works
 
@@ -42,8 +42,7 @@ The GitHub Actions workflow will:
 
 1. **Upload to VirusTotal** - Each file is scanned by 70+ antivirus engines
 2. **Generate Analysis IDs** - Unique links to view detailed scan results
-3. **Comment on Release** - Posts results and links for user verification
-4. **Track Results** - Logs all scan data in the GitHub Action logs
+3. **Track Results** - The links are in the GitHub Action logs; the release itself is not changed
 
 ## 🔍 Public Verification
 
@@ -60,7 +59,6 @@ Users can verify installer safety by:
 - **Coverage**: 70+ antivirus engines scan each file
 - **Zero-Trust**: No need to trust just our word - use public scanning
 - **Automation**: No manual work needed after release
-- **Documentation**: Release comments show scan status to all users
 
 ## ⚙️ Troubleshooting
 
